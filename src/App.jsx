@@ -25,6 +25,8 @@ import {
   Moon,
   Palette,
   Phone,
+  RotateCcw,
+  Search,
   ShieldCheck,
   Sparkles,
   Sun,
@@ -94,6 +96,7 @@ function App() {
     return DEFAULT_THEME_MODE;
   });
   const [paletteMenuOpen, setPaletteMenuOpen] = useState(false);
+  const [paletteQuery, setPaletteQuery] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [activeNavId, setActiveNavId] = useState("about");
@@ -102,6 +105,7 @@ function App() {
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const paletteContainerRef = useRef(null);
+  const floatingDockRef = useRef(null);
   const mobileNavId = useId();
   const palettePopoverId = useId();
   const { scrollYProgress } = useScroll();
@@ -154,6 +158,13 @@ function App() {
       ) {
         setPaletteMenuOpen(false);
       }
+      if (
+        mobileMenuOpen &&
+        floatingDockRef.current &&
+        !floatingDockRef.current.contains(e.target)
+      ) {
+        setMobileMenuOpen(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("pointerdown", onPointerDown);
@@ -189,6 +200,15 @@ function App() {
       return () => document.removeEventListener("scrollend", syncFromTargetCurrent);
     }
 
+    const onScrollEdgeCheck = () => {
+      const scrollBottom = window.innerHeight + window.scrollY;
+      if (scrollBottom >= document.documentElement.scrollHeight - 48) {
+        setActiveNavId("contact");
+      } else if (window.scrollY < 120) {
+        setActiveNavId("about");
+      }
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -197,11 +217,15 @@ function App() {
           }
         }
       },
-      { rootMargin: "-40% 0px -50% 0px", threshold: 0 }
+      { rootMargin: "-35% 0px -50% 0px", threshold: 0 }
     );
 
     sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
+    window.addEventListener("scroll", onScrollEdgeCheck, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScrollEdgeCheck);
+    };
   }, []);
 
   const filteredProjects = useMemo(() => {
@@ -213,9 +237,37 @@ function App() {
     return navItems.find((item) => item.id === activeNavId)?.label || "Explore";
   }, [activeNavId]);
 
+  const allRolesExpanded = useMemo(
+    () => experiences.every((exp, idx) => exp.highlights.length <= 3 || !!expandedRoles[idx]),
+    [expandedRoles]
+  );
+
+  const toggleAllRoles = () => {
+    if (allRolesExpanded) {
+      setExpandedRoles({ 0: true });
+    } else {
+      const next = {};
+      experiences.forEach((_, idx) => {
+        next[idx] = true;
+      });
+      setExpandedRoles(next);
+    }
+  };
+
   const toggleRole = (idx) => {
     setExpandedRoles((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
+
+  const normalizedQuery = paletteQuery.trim().toLowerCase();
+  const matchingPalettes = useMemo(() => {
+    if (!normalizedQuery) return PALETTES;
+    return PALETTES.filter(
+      (p) =>
+        p.label.toLowerCase().includes(normalizedQuery) ||
+        p.note.toLowerCase().includes(normalizedQuery) ||
+        p.group.toLowerCase().includes(normalizedQuery)
+    );
+  }, [normalizedQuery]);
 
   const handleCopyEmail = async () => {
     try {
@@ -309,7 +361,7 @@ function App() {
                 >
                   <span
                     aria-hidden="true"
-                    className="size-3.5 rounded-full border border-black/20"
+                    className="size-3.5 rounded-full border border-[var(--border-strong)]"
                     style={{
                       background: `linear-gradient(135deg, ${activePalette.bg} 48%, ${activePalette.primary} 48%)`,
                     }}
@@ -330,7 +382,7 @@ function App() {
                     style={{ boxShadow: "var(--shadow-dock)" }}
                     className="absolute right-0 top-full z-50 mt-2 max-h-[72dvh] w-[min(92vw,29rem)] overflow-y-auto rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3"
                   >
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5 px-1">
+                    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5 px-1">
                       <div>
                         <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                           {PALETTES.length} Palettes × 2 Themes
@@ -339,92 +391,133 @@ function App() {
                           Switch Dark or Light for any palette
                         </p>
                       </div>
-                      {/* Segmented Dark / Light switcher */}
-                      <div
-                        role="group"
-                        aria-label="Theme mode"
-                        className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5"
-                      >
+                      <div className="flex items-center gap-1.5">
+                        {/* Segmented Dark / Light switcher */}
+                        <div
+                          role="group"
+                          aria-label="Theme mode"
+                          className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5"
+                        >
+                          <button
+                            type="button"
+                            aria-pressed={themeMode === "dark"}
+                            onClick={() => setThemeMode("dark")}
+                            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                              themeMode === "dark"
+                                ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs"
+                                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                            }`}
+                          >
+                            <Moon className="size-3" aria-hidden="true" /> Dark
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={themeMode === "light"}
+                            onClick={() => setThemeMode("light")}
+                            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                              themeMode === "light"
+                                ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs"
+                                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                            }`}
+                          >
+                            <Sun className="size-3" aria-hidden="true" /> Light
+                          </button>
+                        </div>
                         <button
                           type="button"
-                          aria-pressed={themeMode === "dark"}
-                          onClick={() => setThemeMode("dark")}
-                          className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                            themeMode === "dark"
-                              ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs"
-                              : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                          }`}
+                          title="Reset to default theme"
+                          aria-label="Reset to default theme"
+                          onClick={() => {
+                            setPalette(DEFAULT_PALETTE_ID);
+                            setThemeMode(DEFAULT_THEME_MODE);
+                            setPaletteQuery("");
+                          }}
+                          className="inline-flex size-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer"
                         >
-                          <Moon className="size-3" aria-hidden="true" /> Dark
-                        </button>
-                        <button
-                          type="button"
-                          aria-pressed={themeMode === "light"}
-                          onClick={() => setThemeMode("light")}
-                          className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                            themeMode === "light"
-                              ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs"
-                              : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                          }`}
-                        >
-                          <Sun className="size-3" aria-hidden="true" /> Light
+                          <RotateCcw className="size-3.5" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
 
+                    {/* Palette search input */}
+                    <div className="relative mb-3">
+                      <label htmlFor={`${palettePopoverId}-search`} className="visually-hidden">
+                        Filter color palettes
+                      </label>
+                      <Search
+                        className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[var(--text-muted)]"
+                        aria-hidden="true"
+                      />
+                      <input
+                        id={`${palettePopoverId}-search`}
+                        type="search"
+                        value={paletteQuery}
+                        onChange={(e) => setPaletteQuery(e.target.value)}
+                        placeholder={`Filter ${PALETTES.length} palettes (e.g. nord, warm, sepia)...`}
+                        className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-1.5 pl-8 pr-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
+                      />
+                    </div>
+
                     <div className="space-y-4">
-                      {PALETTE_GROUPS.map((group) => {
-                        const groupItems = PALETTES.filter((p) => p.group === group.id);
-                        return (
-                          <div key={group.id}>
-                            <p className="mb-1.5 px-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-                              {group.label} ({groupItems.length})
-                            </p>
-                            <div className="grid gap-1.5 sm:grid-cols-2">
-                              {groupItems.map((opt) => {
-                                const preview = themeMode === "light" ? opt.light : opt.dark;
-                                const selected = activePalette.id === opt.id;
-                                return (
-                                  <button
-                                    key={opt.id}
-                                    type="button"
-                                    aria-pressed={selected}
-                                    onClick={() => {
-                                      setPalette(opt.id);
-                                      setPaletteMenuOpen(false);
-                                    }}
-                                    className={`flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-colors cursor-pointer ${
-                                      selected
-                                        ? "border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]"
-                                        : "border-transparent text-[var(--text-primary)] hover:border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)]"
-                                    }`}
-                                  >
-                                    <span
-                                      aria-hidden="true"
-                                      className="flex size-6 shrink-0 overflow-hidden rounded-full border border-black/20"
+                      {matchingPalettes.length === 0 ? (
+                        <p className="py-6 text-center text-xs text-[var(--text-muted)]">
+                          No palettes matching &ldquo;{paletteQuery}&rdquo;.
+                        </p>
+                      ) : (
+                        PALETTE_GROUPS.map((group) => {
+                          const groupItems = matchingPalettes.filter((p) => p.group === group.id);
+                          if (!groupItems.length) return null;
+                          return (
+                            <div key={group.id}>
+                              <p className="mb-1.5 px-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+                                {group.label} ({groupItems.length})
+                              </p>
+                              <div className="grid gap-1.5 sm:grid-cols-2">
+                                {groupItems.map((opt) => {
+                                  const preview = themeMode === "light" ? opt.light : opt.dark;
+                                  const selected = activePalette.id === opt.id;
+                                  return (
+                                    <button
+                                      key={opt.id}
+                                      type="button"
+                                      aria-pressed={selected}
+                                      onClick={() => {
+                                        setPalette(opt.id);
+                                        setPaletteMenuOpen(false);
+                                      }}
+                                      className={`flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-colors cursor-pointer ${
+                                        selected
+                                          ? "border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]"
+                                          : "border-transparent text-[var(--text-primary)] hover:border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)]"
+                                      }`}
                                     >
-                                      <span className="w-1/2 h-full" style={{ backgroundColor: preview.bg }} />
-                                      <span className="w-1/4 h-full" style={{ backgroundColor: preview.primary }} />
-                                      <span className="w-1/4 h-full" style={{ backgroundColor: preview.secondary }} />
-                                    </span>
-                                    <span className="min-w-0 flex-1">
-                                      <span className="block truncate text-xs font-semibold">
-                                        {opt.label}
+                                      <span
+                                        aria-hidden="true"
+                                        className="flex size-6 shrink-0 overflow-hidden rounded-full border border-[var(--border-strong)]"
+                                      >
+                                        <span className="w-1/2 h-full" style={{ backgroundColor: preview.bg }} />
+                                        <span className="w-1/4 h-full" style={{ backgroundColor: preview.primary }} />
+                                        <span className="w-1/4 h-full" style={{ backgroundColor: preview.secondary }} />
                                       </span>
-                                      <span className="block truncate text-[10px] text-[var(--text-muted)]">
-                                        {opt.note}
+                                      <span className="min-w-0 flex-1">
+                                        <span className="block truncate text-xs font-semibold">
+                                          {opt.label}
+                                        </span>
+                                        <span className="block truncate text-[10px] text-[var(--text-muted)]">
+                                          {opt.note}
+                                        </span>
                                       </span>
-                                    </span>
-                                    {selected && (
-                                      <Check className="size-3.5 shrink-0" aria-hidden="true" />
-                                    )}
-                                  </button>
-                                );
-                              })}
+                                      {selected && (
+                                        <Check className="size-3.5 shrink-0" aria-hidden="true" />
+                                      )}
+                                    </button>
+                                  );
+                                })}
+                              </div>
                             </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        })
+                      )}
                     </div>
                   </div>
                 )}
@@ -670,6 +763,26 @@ function App() {
             title="6+ years of measurable production impact"
             subtitle="From decomposable micro-frontends and 40x load speedups to mentoring engineers and leading cross-team delivery."
           >
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <span className="font-mono text-xs text-[var(--text-muted)]">
+                {experiences.length} roles · 2020 – Present
+              </span>
+              <button
+                type="button"
+                onClick={toggleAllRoles}
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer"
+              >
+                {allRolesExpanded ? (
+                  <>
+                    Collapse older roles <ChevronUp className="size-3.5" aria-hidden="true" />
+                  </>
+                ) : (
+                  <>
+                    Expand all highlights <ChevronDown className="size-3.5" aria-hidden="true" />
+                  </>
+                )}
+              </button>
+            </div>
             <div className="relative space-y-6 before:absolute before:top-4 before:bottom-4 before:left-4 before:hidden before:w-px before:bg-[var(--border-subtle)] md:pl-10 md:before:block">
               {experiences.map((exp, idx) => {
                 const isExpanded = !!expandedRoles[idx];
@@ -1133,6 +1246,7 @@ function App() {
         {/* Floating Bottom Navbar */}
         <div className="floating-bottom-nav pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-3 sm:bottom-6">
           <div
+            ref={floatingDockRef}
             style={{ boxShadow: "var(--shadow-dock)" }}
             className="pointer-events-auto relative flex max-w-full items-center gap-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-glass)] p-1.5 backdrop-blur-xl"
           >
@@ -1185,6 +1299,7 @@ function App() {
                     key={item.id}
                     href={`#${item.id}`}
                     aria-current={isActive ? "true" : undefined}
+                    onClick={() => setActiveNavId(item.id)}
                     className={`relative rounded-xl border border-transparent px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] ${
                       isActive ? "target-current" : ""
                     }`}
@@ -1196,7 +1311,8 @@ function App() {
             </nav>
 
             {/* Mobile compact active section indicator */}
-            <span className="px-2 font-mono text-xs font-medium text-[var(--text-primary)] md:hidden">
+            <span className="inline-flex items-center gap-1.5 px-2 font-mono text-xs font-medium text-[var(--text-primary)] md:hidden">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--accent-primary)]" />
               {activeNavLabel}
             </span>
 

@@ -43,7 +43,7 @@ export default function ResumeDialog({ open, onClose }) {
       aria-labelledby="resume-dialog-title"
       className="resume-dialog"
     >
-      <div className="flex max-h-[calc(100dvh-3rem)] flex-col">
+      <div className="flex max-h-[calc(100dvh-3rem)] flex-col print:max-h-none">
         {/* Sticky modal header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] px-5 py-4 backdrop-blur-md">
           <div>
@@ -84,7 +84,7 @@ export default function ResumeDialog({ open, onClose }) {
         </div>
 
         {/* Scrollable resume body */}
-        <div className="overflow-y-auto px-5 py-6 sm:px-8 space-y-7 text-sm text-[var(--text-secondary)]">
+        <div className="resume-scroll-body overflow-y-auto px-5 py-6 sm:px-8 space-y-7 text-sm text-[var(--text-secondary)]">
           {/* Contact strip */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
             <div>

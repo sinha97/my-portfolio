@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Points, PointMaterial } from "@react-three/drei";
 import * as THREE from "three";
 
 function AmbientField({ reducedMotion, particleColor, particleOpacity }) {
@@ -40,18 +39,22 @@ function AmbientField({ reducedMotion, particleColor, particleOpacity }) {
   });
 
   return (
-    <group ref={ref}>
-      <Points positions={positions} stride={3} frustumCulled={false}>
-        <PointMaterial
-          transparent
-          color={particleColor}
-          size={0.045}
-          sizeAttenuation
-          depthWrite={false}
-          opacity={particleOpacity}
+    <points ref={ref}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          args={[positions, 3]}
         />
-      </Points>
-    </group>
+      </bufferGeometry>
+      <pointsMaterial
+        transparent
+        color={particleColor}
+        size={0.05}
+        sizeAttenuation
+        depthWrite={false}
+        opacity={particleOpacity}
+      />
+    </points>
   );
 }
 

@@ -41,7 +41,7 @@ export const Button = ({
     primary:
       "border-transparent bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] font-semibold hover:bg-[var(--accent-primary-hover)] shadow-sm",
     warm:
-      "border-[var(--accent-secondary-border)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)] font-medium hover:brightness-95",
+      "border-[var(--accent-secondary-border)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)] font-medium hover:border-[var(--accent-secondary)] hover:bg-[var(--bg-elevated)]",
     secondary:
       "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]",
     ghost:

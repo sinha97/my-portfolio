@@ -172,13 +172,31 @@ dialog.resume-dialog::backdrop {
 /* Print styles when printing the page / resume */
 @media print {
   body {
-    background: #ffffff;
-    color: #1c1917;
+    background: #ffffff !important;
+    color: #111827 !important;
   }
   header,
   .floating-bottom-nav,
   .no-print {
     display: none !important;
+  }
+  body:has(dialog.resume-dialog[open]) main,
+  body:has(dialog.resume-dialog[open]) footer {
+    display: none !important;
+  }
+  dialog.resume-dialog[open] {
+    position: static !important;
+    max-inline-size: 100% !important;
+    max-block-size: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    overflow: visible !important;
+  }
+  dialog.resume-dialog[open] .resume-scroll-body {
+    max-block-size: none !important;
+    overflow: visible !important;
   }
 }
 
