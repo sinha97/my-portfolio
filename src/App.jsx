@@ -22,10 +22,12 @@ import {
   Mail,
   MapPin,
   Menu,
+  Moon,
   Palette,
   Phone,
   ShieldCheck,
   Sparkles,
+  Sun,
   Trophy,
   X,
 } from "lucide-react";
@@ -47,9 +49,10 @@ const Scene = lazy(() => import("./components/canvas/Scene"));
 
 import {
   DEFAULT_PALETTE_ID,
+  DEFAULT_THEME_MODE,
   PALETTES,
   PALETTE_GROUPS,
-  getPaletteById,
+  resolvePalette,
 } from "./palettes";
 
 const PROJECT_FILTERS = [
@@ -83,6 +86,13 @@ function App() {
     }
     return DEFAULT_PALETTE_ID;
   });
+  const [themeMode, setThemeMode] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = window.localStorage.getItem("portfolio-mode");
+      if (saved === "light" || saved === "dark") return saved;
+    }
+    return DEFAULT_THEME_MODE;
+  });
   const [paletteMenuOpen, setPaletteMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
@@ -101,12 +111,16 @@ function App() {
     restDelta: 0.001,
   });
 
-  const activePalette = useMemo(() => getPaletteById(palette), [palette]);
+  const activePalette = useMemo(
+    () => resolvePalette(palette, themeMode),
+    [palette, themeMode]
+  );
 
-  // Apply selected palette CSS custom properties to :root & persist choice
+  // Apply selected palette + mode CSS custom properties to :root & persist choices
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-palette", activePalette.id);
+    root.setAttribute("data-mode", activePalette.mode);
     root.style.colorScheme = activePalette.scheme;
     for (const [key, value] of Object.entries(activePalette.vars)) {
       root.style.setProperty(key, value);
@@ -117,6 +131,7 @@ function App() {
     }
     try {
       window.localStorage.setItem("portfolio-theme", activePalette.id);
+      window.localStorage.setItem("portfolio-mode", activePalette.mode);
     } catch {
       // Ignore storage restrictions
     }
@@ -266,8 +281,24 @@ function App() {
               </div>
             </a>
 
-            <div className="relative flex items-center gap-2.5">
-              {/* Ergonomic Color Palette Switcher (22 curated palettes) */}
+            <div className="relative flex items-center gap-2">
+              {/* Dark / Light Theme Mode Switcher (works across every palette) */}
+              <button
+                type="button"
+                onClick={() => setThemeMode((m) => (m === "dark" ? "light" : "dark"))}
+                aria-label={`Switch to ${themeMode === "dark" ? "light" : "dark"} mode for ${activePalette.label}`}
+                title={`Switch to ${themeMode === "dark" ? "light" : "dark"} mode`}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] cursor-pointer"
+              >
+                {themeMode === "dark" ? (
+                  <Moon className="size-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                ) : (
+                  <Sun className="size-3.5 text-[var(--accent-secondary)]" aria-hidden="true" />
+                )}
+                <span className="hidden sm:inline capitalize">{themeMode}</span>
+              </button>
+
+              {/* Ergonomic Color Palette Switcher (22 palettes × Dark & Light) */}
               <div ref={paletteContainerRef} className="relative">
                 <button
                   type="button"
@@ -278,7 +309,7 @@ function App() {
                 >
                   <span
                     aria-hidden="true"
-                    className="size-3.5 rounded-full border border-white/20"
+                    className="size-3.5 rounded-full border border-black/20"
                     style={{
                       background: `linear-gradient(135deg, ${activePalette.bg} 48%, ${activePalette.primary} 48%)`,
                     }}
@@ -295,17 +326,50 @@ function App() {
                   <div
                     id={palettePopoverId}
                     role="region"
-                    aria-label="Color palette options"
+                    aria-label="Color palette and theme mode options"
                     style={{ boxShadow: "var(--shadow-dock)" }}
-                    className="absolute right-0 top-full z-50 mt-2 max-h-[70dvh] w-[min(92vw,28rem)] overflow-y-auto rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3"
+                    className="absolute right-0 top-full z-50 mt-2 max-h-[72dvh] w-[min(92vw,29rem)] overflow-y-auto rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3"
                   >
-                    <div className="mb-2 flex items-center justify-between px-1">
-                      <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                        Reading Palettes ({PALETTES.length})
-                      </p>
-                      <span className="text-[11px] text-[var(--text-muted)]">
-                        Eye-comfort tuned
-                      </span>
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5 px-1">
+                      <div>
+                        <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                          {PALETTES.length} Palettes × 2 Themes
+                        </p>
+                        <p className="text-[11px] text-[var(--text-muted)]">
+                          Switch Dark or Light for any palette
+                        </p>
+                      </div>
+                      {/* Segmented Dark / Light switcher */}
+                      <div
+                        role="group"
+                        aria-label="Theme mode"
+                        className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5"
+                      >
+                        <button
+                          type="button"
+                          aria-pressed={themeMode === "dark"}
+                          onClick={() => setThemeMode("dark")}
+                          className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                            themeMode === "dark"
+                              ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs"
+                              : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          <Moon className="size-3" aria-hidden="true" /> Dark
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={themeMode === "light"}
+                          onClick={() => setThemeMode("light")}
+                          className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                            themeMode === "light"
+                              ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs"
+                              : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          <Sun className="size-3" aria-hidden="true" /> Light
+                        </button>
+                      </div>
                     </div>
 
                     <div className="space-y-4">
@@ -318,6 +382,7 @@ function App() {
                             </p>
                             <div className="grid gap-1.5 sm:grid-cols-2">
                               {groupItems.map((opt) => {
+                                const preview = themeMode === "light" ? opt.light : opt.dark;
                                 const selected = activePalette.id === opt.id;
                                 return (
                                   <button
@@ -336,11 +401,11 @@ function App() {
                                   >
                                     <span
                                       aria-hidden="true"
-                                      className="flex size-6 shrink-0 overflow-hidden rounded-full border border-white/15"
+                                      className="flex size-6 shrink-0 overflow-hidden rounded-full border border-black/20"
                                     >
-                                      <span className="w-1/2 h-full" style={{ backgroundColor: opt.bg }} />
-                                      <span className="w-1/4 h-full" style={{ backgroundColor: opt.primary }} />
-                                      <span className="w-1/4 h-full" style={{ backgroundColor: opt.secondary }} />
+                                      <span className="w-1/2 h-full" style={{ backgroundColor: preview.bg }} />
+                                      <span className="w-1/4 h-full" style={{ backgroundColor: preview.primary }} />
+                                      <span className="w-1/4 h-full" style={{ backgroundColor: preview.secondary }} />
                                     </span>
                                     <span className="min-w-0 flex-1">
                                       <span className="block truncate text-xs font-semibold">
@@ -1136,6 +1201,21 @@ function App() {
             </span>
 
             <span aria-hidden="true" className="hidden h-5 w-px bg-[var(--border-subtle)] md:block" />
+
+            {/* Quick Theme Mode toggle inside floating dock */}
+            <button
+              type="button"
+              onClick={() => setThemeMode((m) => (m === "dark" ? "light" : "dark"))}
+              aria-label={`Switch to ${themeMode === "dark" ? "light" : "dark"} mode`}
+              title={`Switch to ${themeMode === "dark" ? "light" : "dark"} mode`}
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer"
+            >
+              {themeMode === "dark" ? (
+                <Moon className="size-4" aria-hidden="true" />
+              ) : (
+                <Sun className="size-4" aria-hidden="true" />
+              )}
+            </button>
 
             {/* Quick Resume modal trigger */}
             <button
