@@ -1,85 +1,101 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React from "react";
+import { motion as Motion } from "framer-motion";
+import { scaleIn } from "../utils/animations";
 
-import { scaleIn } from '../utils/animations';
+export const Badge = ({ children, className = "" }) => (
+  <Motion.span
+    initial="hidden"
+    animate="visible"
+    variants={scaleIn}
+    className={`inline-flex items-center gap-2 rounded-full border border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] px-3.5 py-1.5 text-xs font-medium tracking-wide text-[var(--accent-primary)] ${className}`}
+  >
+    {children}
+  </Motion.span>
+);
 
-export const Badge = ({ children }) => (
-    <motion.span
-        initial="hidden"
-        animate="visible"
-        variants={scaleIn}
-        className="inline-flex items-center rounded-sm border border-emerald-500/50 bg-emerald-950/50 px-3 py-1 text-sm font-mono leading-6 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.2)] transition-colors duration-300"
+export const Chip = ({ children, tone = "neutral", className = "" }) => {
+  const tones = {
+    neutral: "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]",
+    primary:
+      "border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]",
+    secondary:
+      "border-[var(--accent-secondary-border)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]",
+  };
+  return (
+    <span
+      className={`inline-flex items-center rounded-md border px-2.5 py-1 font-mono text-xs leading-snug ${tones[tone] || tones.neutral} ${className}`}
     >
-        {children}
-    </motion.span>
-);
-
-export const Chip = ({ children }) => (
-    <span className="rounded-sm border border-cyan-500/30 bg-cyan-950/30 px-3 py-1 text-xs font-mono text-cyan-400 shadow-[0_0_5px_rgba(6,182,212,0.2)]">
-        {children}
+      {children}
     </span>
-);
+  );
+};
 
 export const Button = ({
-    as: Component = "a",
-    className = "",
-    children,
-    ...props
-}) => (
-    <Component
-        className={`group relative inline-flex items-center gap-2 rounded-sm border border-emerald-500/50 bg-slate-950/80 px-5 py-2.5 text-sm font-mono text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.1)] transition-all duration-300 hover:shadow-[0_0_15px_rgba(16,185,129,0.4)] hover:text-emerald-300 hover:border-emerald-400 ${className}`}
-        {...props}
-    >
-        <span className="pointer-events-none absolute inset-0 opacity-0 transition duration-500 group-hover:opacity-100 bg-emerald-500/10" />
-        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-emerald-500 transition-all group-hover:border-emerald-300" />
-        <span className="absolute right-0 bottom-0 h-2 w-2 border-r border-b border-emerald-500 transition-all group-hover:border-emerald-300" />
-        <span className="relative z-10 flex items-center gap-2">{children}</span>
-    </Component>
-);
+  as = "a",
+  variant = "secondary",
+  className = "",
+  children,
+  ...props
+}) => {
+  const variants = {
+    primary:
+      "border-transparent bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] font-semibold hover:bg-[var(--accent-primary-hover)] shadow-sm",
+    warm:
+      "border-[var(--accent-secondary-border)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)] font-medium hover:brightness-95",
+    secondary:
+      "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]",
+    ghost:
+      "border-transparent bg-transparent text-[var(--text-secondary)] font-medium hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]",
+  };
 
-export const Card = ({ children, className = "" }) => {
-    const divRef = React.useRef(null);
-    const [isFocused, setIsFocused] = React.useState(false);
-    const [position, setPosition] = React.useState({ x: 0, y: 0 });
-    const [opacity, setOpacity] = React.useState(0);
+  const classes = `inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm transition-all duration-200 cursor-pointer ${variants[variant] || variants.secondary} ${className}`;
 
-    const handleMouseMove = (e) => {
-        if (!divRef.current || isFocused) return;
-        const rect = divRef.current.getBoundingClientRect();
-        setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-    };
-
-    const handleFocus = () => { setIsFocused(true); setOpacity(1); };
-    const handleBlur = () => { setIsFocused(false); setOpacity(0); };
-    const handleMouseEnter = () => { setOpacity(1); };
-    const handleMouseLeave = () => { setOpacity(0); };
-
+  if (as === "button") {
     return (
-        <motion.div
-            ref={divRef}
-            whileHover={{ y: -2, transition: { duration: 0.2 } }}
-            onMouseMove={handleMouseMove}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-            className={`group relative overflow-hidden rounded-sm border border-cyan-500/20 bg-slate-950/60 font-mono text-slate-300 shadow-[0_0_15px_rgba(6,182,212,0.05)] transition-all duration-500 hover:border-cyan-400/50 hover:shadow-[0_0_20px_rgba(6,182,212,0.2)] ${className}`}
-        >
-            <div
-                className="pointer-events-none absolute -inset-px opacity-0 transition duration-500 group-hover:opacity-100"
-                style={{
-                    background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, rgba(6, 182, 212, 0.15), transparent 40%)`,
-                }}
-            />
-            <div className="absolute top-0 left-0 w-4 h-4 border-l-2 border-t-2 border-cyan-500/50" />
-            <div className="absolute bottom-0 right-0 w-4 h-4 border-r-2 border-b-2 border-cyan-500/50" />
-            <div className="relative z-10">
-                {children}
-            </div>
-        </motion.div>
+      <button className={classes} {...props}>
+        {children}
+      </button>
     );
+  }
+
+  return (
+    <a className={classes} {...props}>
+      {children}
+    </a>
+  );
+};
+
+export const Card = ({ children, className = "", interactive = true }) => {
+  const divRef = React.useRef(null);
+  const [position, setPosition] = React.useState({ x: 0, y: 0 });
+
+  const handleMouseMove = (e) => {
+    if (!interactive || !divRef.current) return;
+    const rect = divRef.current.getBoundingClientRect();
+    setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+  };
+
+  return (
+    <div
+      ref={divRef}
+      onMouseMove={handleMouseMove}
+      style={{ boxShadow: "var(--shadow-card)" }}
+      className={`group relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors duration-300 hover:border-[var(--border-strong)] ${className}`}
+    >
+      {interactive && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{
+            background: `radial-gradient(520px circle at ${position.x}px ${position.y}px, var(--spotlight), transparent 45%)`,
+          }}
+        />
+      )}
+      <div className="relative z-10 h-full">{children}</div>
+    </div>
+  );
 };
 
 export const CardBody = ({ children, className = "" }) => (
-    <div className={`p-5 md:p-6 ${className}`}>{children}</div>
+  <div className={`p-5 sm:p-6 ${className}`}>{children}</div>
 );
