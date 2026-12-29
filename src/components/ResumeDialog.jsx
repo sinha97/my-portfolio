@@ -156,10 +156,10 @@ export default function ResumeDialog({ open, onClose }) {
             </div>
           </section>
 
-          {/* Selected AI / LLM Projects */}
+          {/* Technical Projects */}
           <section>
             <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-              Selected AI / LLM Projects
+              Technical Projects
             </h4>
             <div className="mt-3 space-y-4">
               {aiProjects.map((proj) => (

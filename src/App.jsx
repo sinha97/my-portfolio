@@ -59,7 +59,7 @@ import {
 
 const PROJECT_FILTERS = [
   { id: "all", label: "All Projects" },
-  { id: "ai", label: "AI & RAG" },
+  { id: "ai", label: "AI, RAG & FastAPI" },
   { id: "frontend", label: "Frontend & Full-Stack" },
 ];
 
@@ -909,9 +909,9 @@ function App() {
           {/* Projects */}
           <Section
             id="projects"
-            eyebrow="Selected Work"
-            title="AI / LLM builds & full-stack applications"
-            subtitle="Featuring RAG and structured LLM analysis projects alongside production-style full-stack web builds."
+            eyebrow="Technical Projects"
+            title="AI, RAG & FastAPI builds alongside full-stack apps"
+            subtitle="Featuring containerized RAG, structured Gemini/Vision APIs, and async SSE aggregation services alongside production-style full-stack web apps."
           >
             {/* Category filters */}
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">

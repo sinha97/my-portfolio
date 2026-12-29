@@ -3,7 +3,7 @@ import resumePdf from "./Vivek_Kumar_Resume.pdf";
 export const profile = {
   name: "Vivek Kumar",
   role: "Senior Frontend Engineer",
-  tagline: "React, TypeScript, Next.js · GenAI / RAG",
+  tagline: "React.js, TypeScript, Next.js · GenAI, RAG & FastAPI",
   experienceYears: "6+ Years",
   location: "Gurugram, India",
   availability: "Open to remote & senior frontend roles",
@@ -39,12 +39,12 @@ export const highlightProjects = [
     title: "PDF Question Answering with RAG",
     category: "ai",
     badge: "Personal Project · GenAI / RAG",
-    desc: "Context-grounded PDF ingestion and question-answering prototype returning answers with page references using vector similarity search.",
+    desc: "Containerized PDF ingestion and context-grounded semantic retrieval service returning cited answers with strict out-of-context fallback.",
     highlights: [
-      "Built a PDF ingestion and retrieval pipeline using PyPDFLoader and recursive text chunking; generated text-embedding-3-large embeddings stored in Qdrant.",
-      "Implemented context-grounded question answering with retrieved passages and page metadata via an OpenAI chat model.",
+      "Built a containerized PDF ingestion and semantic retrieval service using LangChain, OpenAI embeddings, and Qdrant vector search.",
+      "Implemented context-grounded question answering with source page citations and strict out-of-context fallback.",
     ],
-    stack: ["Python", "FastAPI", "LangChain", "OpenAI API", "Qdrant"],
+    stack: ["Python", "FastAPI", "LangChain", "OpenAI API", "Qdrant", "Docker Compose"],
     repo: "https://github.com/sinha97",
     demo: "",
   },
@@ -52,12 +52,38 @@ export const highlightProjects = [
     title: "Vakeel Contract Analysis",
     category: "ai",
     badge: "Personal Project · Structured LLM",
-    desc: "Automated legal contract-analysis application extracting clauses, risk flags, risk levels, and structured recommendations from PDF/TXT files.",
+    desc: "FastAPI and MongoDB contract analysis API extracting PDF/TXT clauses, risk flags, and structured recommendations via Google Gemini.",
     highlights: [
-      "Built a contract-analysis workflow supporting PDF/TXT upload and text extraction with contract records and analysis results persisted in MongoDB.",
-      "Integrated Gemini API for structured summaries, clause explanations, risk flags, risk levels, and recommendations modeled with Pydantic schemas.",
+      "Developed a FastAPI and MongoDB contract analysis API supporting PDF/TXT ingestion, text extraction, and persistent analysis history.",
+      "Integrated Google Gemini with Pydantic schemas to generate structured contract summaries, clause explanations, risk flags, and recommendations.",
     ],
-    stack: ["Python", "FastAPI", "Gemini API", "MongoDB", "PyPDF2", "Pydantic"],
+    stack: ["Python", "FastAPI", "Gemini API (google-genai)", "MongoDB", "Pydantic", "PyPDF2", "Docker Compose"],
+    repo: "https://github.com/sinha97",
+    demo: "",
+  },
+  {
+    title: "Netra Vision – Crop Disease Detection API",
+    category: "ai",
+    badge: "Personal Project · Multimodal AI",
+    desc: "Multimodal plant disease diagnostics REST API supporting single and concurrent batch image uploads with structured JSON treatment plans.",
+    highlights: [
+      "Built a multimodal plant disease diagnostics REST API supporting single and concurrent batch image uploads (asyncio.Semaphore concurrency control with per-file error isolation).",
+      "Implemented Pillow image validation and preprocessing before Gemini Vision inference to return structured JSON disease confidence scores, severity levels, and treatment plans.",
+    ],
+    stack: ["Python", "FastAPI", "Gemini Vision API (google-genai)", "AsyncIO", "Pillow", "Pydantic"],
+    repo: "https://github.com/sinha97",
+    demo: "",
+  },
+  {
+    title: "Yatra Planner – Real-Time Travel Aggregation API",
+    category: "ai",
+    badge: "Personal Project · Async Streaming API",
+    desc: "Async travel-planning aggregation service combining live weather, currency rates, and attractions with phased Server-Sent Events streaming.",
+    highlights: [
+      "Architected an async travel-planning API aggregating live weather forecasts, currency exchange rates, and destination attractions concurrently via asyncio.gather and HTTPX, alongside phased SSE streaming.",
+      "Added Pydantic request validation and a 1-hour TTL in-memory caching layer to eliminate redundant external API requests and reduce response latency.",
+    ],
+    stack: ["Python", "FastAPI", "Server-Sent Events (SSE)", "AsyncIO", "HTTPX", "Pydantic"],
     repo: "https://github.com/sinha97",
     demo: "",
   },
@@ -192,8 +218,8 @@ export const experiences = [
 export const skillCategories = [
   {
     category: "Languages & Frontend",
-    summary: "Production UI engineering across SSR, SSG, mobile, and modern CSS.",
-    items: ["TypeScript", "JavaScript (ES6+)", "SQL", "React", "Next.js (SSR, SSG, App Router)", "React Native", "HTML", "CSS"],
+    summary: "Production UI engineering across SSR, SSG, mobile, visualization, and modern CSS.",
+    items: ["TypeScript", "JavaScript (ES6+)", "Python", "HTML5", "CSS3", "React", "Next.js (SSR, SSG, App Router)", "React Native", "Recharts", "Chart.js", "Monaco Editor"],
   },
   {
     category: "Architecture & State",
@@ -212,13 +238,13 @@ export const skillCategories = [
   },
   {
     category: "AI / LLM & RAG Systems",
-    summary: "Context-grounded retrieval, embeddings, and structured model outputs.",
-    items: ["Generative AI", "LLM API Integration", "RAG", "Prompt Engineering", "Text Embeddings", "Vector Similarity Search", "Structured Outputs", "OpenAI API", "Gemini API", "LangChain", "Qdrant", "Python", "FastAPI"],
+    summary: "Context-grounded retrieval, multimodal vision, and structured model outputs.",
+    items: ["Generative AI", "RAG", "OpenAI API", "Gemini API & Gemini Vision (google-genai)", "LangChain", "Qdrant Vector Database", "Text Embeddings", "Semantic Search", "Multimodal AI", "Prompt Engineering", "Structured Outputs"],
   },
   {
-    category: "APIs, Data & Accessibility",
-    summary: "Accessible interfaces (WCAG 2.1 AA) backed by resilient data layers.",
-    items: ["WCAG 2.1 AA", "ARIA", "Keyboard Navigation", "Focus Management", "Screen Reader Testing", "i18n", "REST", "GraphQL", "Apollo Client", "WebSockets", "MongoDB", "Redis", "Docker Compose", "Adobe Experience Manager", "Agile/Scrum", "Git", "Postman"],
+    category: "Backend, APIs & Accessibility",
+    summary: "Async Python services and accessible (WCAG 2.1 AA) web platforms.",
+    items: ["FastAPI", "Pydantic", "AsyncIO", "HTTPX", "RESTful APIs", "Server-Sent Events (SSE)", "TTL Caching", "MongoDB (PyMongo)", "Docker", "Docker Compose", "Node.js", "Express", "WCAG 2.1 AA", "ARIA", "i18n", "Agile/Scrum"],
   },
 ];
 
