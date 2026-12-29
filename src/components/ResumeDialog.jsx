@@ -66,7 +66,7 @@ export default function ResumeDialog({ open, onClose }) {
             </Button>
             <Button
               href={profile.resumePdf}
-              download="Vivek_Kumar_Resume.pdf"
+              download="Vivek-Kumar-Resume.pdf"
               variant="primary"
               className="min-h-[36px] px-3 py-1.5 text-xs"
             >

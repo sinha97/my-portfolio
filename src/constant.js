@@ -1,4 +1,4 @@
-import resumePdf from "./Vivek_Kumar_Resume.pdf";
+import resumePdf from "./Vivek-Kumar-Resume.pdf";
 
 export const profile = {
   name: "Vivek Kumar",
@@ -87,30 +87,30 @@ export const highlightProjects = [
     repo: "https://github.com/sinha97",
     demo: "",
   },
-  {
-    title: "ChatGPT Clone",
-    category: "frontend",
-    badge: "Full-Stack AI UI",
-    desc: "Conversational AI interface featuring user authentication, streaming LLM responses, and persistent chat history storage.",
-    highlights: [
-      "Implemented real-time streaming response rendering and persistent multi-session history backed by Firebase.",
-    ],
-    stack: ["Next.js", "OpenAI API", "Firebase", "Tailwind CSS"],
-    repo: "https://github.com/sinha97/chatgpt-clone",
-    demo: "https://mychatgpt-gules.vercel.app/",
-  },
-  {
-    title: "DevConnector",
-    category: "frontend",
-    badge: "Full-Stack Social App",
-    desc: "Developer community platform featuring authentication, customizable engineering profiles, GitHub repository sync, and interactive feeds.",
-    highlights: [
-      "Built full-stack REST APIs and Redux-managed client state for developer profiles, posts, and GitHub integration.",
-    ],
-    stack: ["React", "Node.js", "Express", "MongoDB", "Redux"],
-    repo: "https://github.com/sinha97/DevConnector",
-    demo: "",
-  },
+  // {
+  //   title: "ChatGPT Clone",
+  //   category: "frontend",
+  //   badge: "Full-Stack AI UI",
+  //   desc: "Conversational AI interface featuring user authentication, streaming LLM responses, and persistent chat history storage.",
+  //   highlights: [
+  //     "Implemented real-time streaming response rendering and persistent multi-session history backed by Firebase.",
+  //   ],
+  //   stack: ["Next.js", "OpenAI API", "Firebase", "Tailwind CSS"],
+  //   repo: "https://github.com/sinha97/chatgpt-clone",
+  //   demo: "https://mychatgpt-gules.vercel.app/",
+  // },
+  // {
+  //   title: "DevConnector",
+  //   category: "frontend",
+  //   badge: "Full-Stack Social App",
+  //   desc: "Developer community platform featuring authentication, customizable engineering profiles, GitHub repository sync, and interactive feeds.",
+  //   highlights: [
+  //     "Built full-stack REST APIs and Redux-managed client state for developer profiles, posts, and GitHub integration.",
+  //   ],
+  //   stack: ["React", "Node.js", "Express", "MongoDB", "Redux"],
+  //   repo: "https://github.com/sinha97/DevConnector",
+  //   demo: "",
+  // },
   {
     title: "Twitter Clone",
     category: "frontend",

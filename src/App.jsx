@@ -598,7 +598,7 @@ function App() {
                     </Button>
                     <Button
                       href={profile.resumePdf}
-                      download="Vivek_Kumar_Resume.pdf"
+                      download="Vivek-Kumar-Resume.pdf"
                       variant="warm"
                     >
                       <Download className="size-4" aria-hidden="true" /> Download PDF
